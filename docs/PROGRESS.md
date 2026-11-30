@@ -149,3 +149,11 @@ Khóa LLM, OAuth, SMTP và VNPAY Sandbox thật thuộc tài khoản dịch vụ
 - Kiểm tra: `pnpm lint` đạt; `pnpm test` đạt 22 bài, bỏ qua 22 bài tích hợp vì chưa có `VNWATCH_TEST_DATABASE_URL` trong môi trường chạy. `pnpm typecheck` đã chạy: shared và web đạt, API bị EPERM khi Prisma thay `query_engine-windows.dll.node`; chạy thêm `pnpm --filter @vnwatch/api exec tsc --noEmit` đạt. Không thay đổi mã ứng dụng và không chạy E2E cho thay đổi tài liệu.
 - Môi trường công cụ chưa có pnpm trong PATH: dùng Corepack tải pnpm vào thư mục tạm và tạo shim tạm để chạy các lệnh trên, không đổi cấu hình máy hay dependency dự án.
 - Còn lại: chủ dự án thực hiện các bước tạo/push GitHub, mời thành viên; xác minh cài mới trên máy thành viên. Cần giải phóng DLL Prisma trước khi chạy lại đầy đủ `pnpm typecheck` và cấu hình database thử riêng để chạy các bài tích hợp.
+
+## 30/11/2026 – README chỉ hướng dẫn chạy trên máy khác
+
+- Theo yêu cầu mới, rút gọn README thành hướng dẫn cài phần mềm, lấy mã nguồn, tạo `.env`, cài thư viện, khởi tạo database qua Docker hoặc MySQL/phpMyAdmin, seed, truy cập website và chạy lại. Giữ tài khoản mẫu và cách xử lý lỗi phục vụ khởi chạy; bỏ hướng dẫn tạo/push repository, cộng tác, giới thiệu nghiệp vụ, kiến trúc và cấu hình dịch vụ nâng cao.
+- Dùng URL clone `https://github.com/lev-q/VNWatch.git` theo remote hiện tại; giữ pnpm `10.30.3` và yêu cầu Node.js từ `20.19` theo `package.json`.
+- Giả định: hướng dẫn PowerShell trên Windows theo môi trường nhóm đang sử dụng; chạy thử với chatbot và thanh toán mô phỏng, database mới riêng trên từng máy.
+- Kiểm tra: `pnpm typecheck`, `pnpm lint`, `pnpm test` đều chạy thành công qua shim pnpm tạm đã có. Typecheck lần này tạo Prisma Client và kiểm tra toàn bộ workspace thành công. Test đạt 22 bài; 22 bài tích hợp bị bỏ qua do chưa cấu hình `VNWATCH_TEST_DATABASE_URL`. `git diff --check` đạt. Không chạy E2E vì chỉ sửa tài liệu.
+- Còn lại: xác minh toàn bộ quy trình cài mới trên máy thành viên; các lệnh khởi tạo database/seed/dev trong README chưa được chạy trên một máy mới trong lần sửa tài liệu này.
