@@ -1,0 +1,86 @@
+[
+  {
+    "key": "shipping",
+    "title": "Giao hàng",
+    "words": [
+      "giao hàng",
+      "giao bao lâu",
+      "vận chuyển",
+      "ship",
+      "phí giao",
+      "nhận hàng mất bao lâu"
+    ],
+    "text": "VNWatch miễn phí vận chuyển toàn quốc. Bạn có thể theo dõi tiến độ bằng mã đơn và số điện thoại nhận hàng.",
+    "path": "/tra-cuu-don-hang"
+  },
+  {
+    "key": "payment",
+    "title": "Thanh toán",
+    "words": [
+      "thanh toán",
+      "chuyển khoản",
+      "vietqr",
+      "vnpay",
+      "cod",
+      "trả tiền khi nhận"
+    ],
+    "text": "Bạn có thể chọn trả tiền khi nhận hàng, VietQR hoặc VNPAY Sandbox. Các cổng trong bản đồ án dùng để thử nghiệm.",
+    "path": "/gio-hang"
+  },
+  {
+    "key": "returns",
+    "title": "Chính sách đổi trả",
+    "words": ["đổi trả", "hoàn trả", "đổi hàng", "trả lại", "đổi sản phẩm"],
+    "text": "Nếu đồng hồ có vấn đề khi nhận, vui lòng giữ hóa đơn và bao bì rồi liên hệ VNWatch để được hướng dẫn kiểm tra và đổi trả theo tình trạng sản phẩm.",
+    "path": "/chinh-sach-doi-tra"
+  },
+  {
+    "key": "warranty",
+    "title": "Chính sách bảo hành",
+    "words": ["bảo hành", "sửa chữa"],
+    "text": "Thời hạn bảo hành được ghi trong thông số của từng mẫu. Sau khi đơn hoàn tất, bạn có thể dùng mã phiếu và số điện thoại đặt hàng để tra cứu.",
+    "path": "/chinh-sach-bao-hanh"
+  },
+  {
+    "key": "origin",
+    "title": "Nguồn gốc sản phẩm",
+    "words": ["chính hãng", "xuất xứ", "nguồn gốc"],
+    "text": "Bạn có thể xem mã sản phẩm, thương hiệu, xuất xứ và thông số ở trang chi tiết. Catalog của bản đồ án sử dụng dữ liệu minh họa.",
+    "path": "/#san-pham"
+  },
+  {
+    "key": "size",
+    "title": "Chọn kích thước",
+    "words": ["cổ tay", "chọn size", "kích thước"],
+    "text": "Nếu cổ tay nhỏ, hãy bắt đầu với mặt 34–38 mm. Cổ tay trung bình có thể thử 38–42 mm. Chiều dài càng đồng hồ cũng ảnh hưởng đến độ vừa.",
+    "path": "/#san-pham"
+  },
+  {
+    "key": "maintenance",
+    "title": "Bảo dưỡng và thay pin",
+    "words": ["thay pin", "bảo dưỡng", "vệ sinh"],
+    "text": "Lau đồng hồ bằng khăn mềm và tránh hóa chất. Với việc thay pin hoặc kiểm tra chống nước, hãy liên hệ nhân viên để được hướng dẫn.",
+    "path": "/lien-he"
+  },
+  {
+    "key": "invoice",
+    "title": "Hóa đơn",
+    "words": ["hóa đơn", "hoá đơn"],
+    "text": "VNWatch lập hóa đơn dựa trên sản phẩm, số lượng và giá tại thời điểm xác nhận đơn. Bạn có thể liên hệ nhân viên để được hỗ trợ.",
+    "path": "/lien-he"
+  },
+  {
+    "key": "contact",
+    "title": "Liên hệ VNWatch",
+    "words": ["liên hệ", "địa chỉ cửa hàng"],
+    "text": "Địa chỉ cửa hàng trong đồ án là 298 Cầu Diễn, Phúc Diễn, Bắc Từ Liêm, Hà Nội. Bạn có thể để lại thông tin trong khung tư vấn.",
+    "path": "/lien-he"
+  },
+  {
+    "key": "privacy",
+    "title": "Bảo mật thông tin",
+    "words": ["bảo mật", "riêng tư"],
+    "text": "VNWatch sử dụng thông tin giao nhận để xử lý đơn. Trợ lý chỉ cung cấp trạng thái đơn sau khi xác minh quyền truy cập. Không nhập mật khẩu, mã OTP hoặc số thẻ vào khung chat.",
+    "path": "/bao-mat-thong-tin"
+  }
+]

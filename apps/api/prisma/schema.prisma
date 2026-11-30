@@ -1,0 +1,246 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model baohanh {
+  MaBH       Int      @id @default(autoincrement())
+  MaPhieu    String   @db.VarChar(20)
+  MaDH       String   @db.VarChar(20)
+  MaSP       String   @db.VarChar(20)
+  SoThuTu    Int      @default(1) @db.SmallInt
+  SoSeri     String?  @db.VarChar(50)
+  NgayBatDau DateTime @db.Date
+  NgayHetHan DateTime @db.Date
+  TrangThai  String   @default("Còn hạn") @db.VarChar(20)
+  GhiChu     String?  @db.VarChar(255)
+  NgayTao    DateTime @default(now()) @db.DateTime(0)
+  donhang    donhang  @relation(fields: [MaDH], references: [MaDH], onUpdate: Restrict, map: "fk_bh_dh")
+  sanpham    sanpham  @relation(fields: [MaSP], references: [MaSP], onUpdate: Restrict, map: "fk_bh_sp")
+
+  @@unique([MaPhieu, SoThuTu], map: "uq_bh_phieu")
+  @@index([MaDH], map: "fk_bh_dh")
+  @@index([MaSP], map: "fk_bh_sp")
+}
+
+model chitietdonhang {
+  MaDH      String  @db.VarChar(20)
+  MaSP      String  @db.VarChar(20)
+  SoLuong   Int
+  DonGia    Decimal @db.Decimal(15, 0)
+  ThanhTien Decimal @db.Decimal(15, 0)
+  donhang   donhang @relation(fields: [MaDH], references: [MaDH], onUpdate: Restrict, map: "fk_ct_dh")
+  sanpham   sanpham @relation(fields: [MaSP], references: [MaSP], onUpdate: Restrict, map: "fk_ct_sp")
+
+  @@id([MaDH, MaSP])
+  @@index([MaSP], map: "fk_ct_sp")
+}
+
+model danhgiasanpham {
+  MaDG        Int      @id @default(autoincrement())
+  MaTK        Int
+  MaSP        String   @db.VarChar(20)
+  SoSao       Int      @db.TinyInt
+  NoiDung     String?  @db.Text
+  NgayDanhGia DateTime @default(now()) @db.DateTime(0)
+  TrangThai   String   @default("Hiển thị") @db.VarChar(20)
+  sanpham     sanpham  @relation(fields: [MaSP], references: [MaSP], onUpdate: Restrict, map: "fk_dg_sp")
+  taikhoan    taikhoan @relation(fields: [MaTK], references: [MaTK], onUpdate: Restrict, map: "fk_dg_tk")
+
+  @@index([MaSP], map: "fk_dg_sp")
+  @@index([MaTK], map: "fk_dg_tk")
+}
+
+model danhmuc {
+  MaDM          Int       @id @default(autoincrement())
+  TenDM         String    @db.VarChar(100)
+  MaDMCha       Int?
+  ThuTuHienThi  Int       @default(0)
+  MoTa          String?   @db.VarChar(255)
+  danhmuc       danhmuc?  @relation("danhmucTodanhmuc", fields: [MaDMCha], references: [MaDM], onDelete: Restrict, onUpdate: Restrict, map: "fk_dm_cha")
+  other_danhmuc danhmuc[] @relation("danhmucTodanhmuc")
+  sanpham       sanpham[]
+
+  @@unique([MaDMCha, TenDM], map: "uq_dm_ten_cap")
+}
+
+model donhang {
+  MaDH                                   String           @id @db.VarChar(20)
+  MaTK                                   Int?
+  HoTenNhan                              String           @db.VarChar(100)
+  SoDienThoaiNhan                        String           @db.VarChar(15)
+  DiaChiNhan                             String           @db.VarChar(255)
+  GhiChu                                 String?          @db.VarChar(255)
+  MaCode                                 String?          @db.VarChar(30)
+  TamTinh                                Decimal          @db.Decimal(15, 0)
+  TienGiam                               Decimal          @default(0) @db.Decimal(15, 0)
+  TongThanhToan                          Decimal          @db.Decimal(15, 0)
+  TrangThai                              String           @default("Chờ xác nhận") @db.VarChar(20)
+  NgayDat                                DateTime         @default(now()) @db.DateTime(0)
+  MaNguoiXuLy                            Int?
+  NgayCapNhat                            DateTime         @default(now()) @db.DateTime(0)
+  baohanh                                baohanh[]
+  chitietdonhang                         chitietdonhang[]
+  magiamgia                              magiamgia?       @relation(fields: [MaCode], references: [MaCode], onDelete: Restrict, onUpdate: Restrict, map: "fk_dh_mgg")
+  taikhoan_donhang_MaTKTotaikhoan        taikhoan?        @relation("donhang_MaTKTotaikhoan", fields: [MaTK], references: [MaTK], onDelete: Restrict, onUpdate: Restrict, map: "fk_dh_tk")
+  taikhoan_donhang_MaNguoiXuLyTotaikhoan taikhoan?        @relation("donhang_MaNguoiXuLyTotaikhoan", fields: [MaNguoiXuLy], references: [MaTK], onDelete: Restrict, onUpdate: Restrict, map: "fk_dh_xl")
+  lichsudonhang                          lichsudonhang[]
+  thanhtoan                              thanhtoan[]
+
+  @@index([MaCode], map: "fk_dh_mgg")
+  @@index([MaTK], map: "fk_dh_tk")
+  @@index([MaNguoiXuLy], map: "fk_dh_xl")
+  @@index([SoDienThoaiNhan], map: "idx_dh_sdt")
+  @@index([TrangThai], map: "idx_dh_trangthai")
+}
+
+model giohang {
+  MaTK        Int
+  MaSP        String   @db.VarChar(20)
+  SoLuong     Int
+  NgayCapNhat DateTime @default(now()) @db.DateTime(0)
+  sanpham     sanpham  @relation(fields: [MaSP], references: [MaSP], onUpdate: Restrict, map: "fk_gh_sp")
+  taikhoan    taikhoan @relation(fields: [MaTK], references: [MaTK], onUpdate: Restrict, map: "fk_gh_tk")
+
+  @@id([MaTK, MaSP])
+  @@index([MaSP], map: "fk_gh_sp")
+}
+
+model hinhanhsanpham {
+  MaHA        Int     @id @default(autoincrement())
+  MaSP        String  @db.VarChar(20)
+  DuongDan    String  @db.VarChar(255)
+  ThuTu       Int     @default(0)
+  DacTrungAnh Json?
+  sanpham     sanpham @relation(fields: [MaSP], references: [MaSP], onUpdate: Restrict, map: "fk_ha_sp")
+
+  @@index([MaSP], map: "fk_ha_sp")
+}
+
+model hoithoai {
+  MaHoiThoai  String    @id @db.VarChar(36)
+  MaTK        Int?
+  TieuDe      String?   @db.VarChar(150)
+  TrangThai   String    @default("Chatbot") @db.VarChar(20)
+  NgayTao     DateTime  @default(now()) @db.DateTime(0)
+  NgayCapNhat DateTime  @default(now()) @db.DateTime(0)
+  taikhoan    taikhoan? @relation(fields: [MaTK], references: [MaTK], onDelete: Restrict, onUpdate: Restrict, map: "fk_hoithoai_tk")
+  tinnhan     tinnhan[]
+
+  @@index([MaTK], map: "fk_hoithoai_tk")
+}
+
+model lichsudonhang {
+  MaLS         Int       @id @default(autoincrement())
+  MaDH         String    @db.VarChar(20)
+  TrangThaiCu  String?   @db.VarChar(20)
+  TrangThaiMoi String    @db.VarChar(20)
+  MaTKXuLy     Int?
+  ThoiGian     DateTime  @default(now()) @db.DateTime(0)
+  GhiChu       String?   @db.VarChar(255)
+  donhang      donhang   @relation(fields: [MaDH], references: [MaDH], onUpdate: Restrict, map: "fk_ls_dh")
+  taikhoan     taikhoan? @relation(fields: [MaTKXuLy], references: [MaTK], onDelete: Restrict, onUpdate: Restrict, map: "fk_ls_tk")
+
+  @@index([MaDH], map: "fk_ls_dh")
+  @@index([MaTKXuLy], map: "fk_ls_tk")
+}
+
+model magiamgia {
+  MaCode         String    @id @db.VarChar(30)
+  LoaiGiam       String    @db.VarChar(10)
+  GiaTriGiam     Decimal   @db.Decimal(15, 2)
+  GiaTriToiThieu Decimal   @default(0) @db.Decimal(15, 0)
+  NgayBatDau     DateTime  @db.DateTime(0)
+  NgayHetHan     DateTime  @db.DateTime(0)
+  SoLuotToiDa    Int
+  SoLuotDaDung   Int       @default(0)
+  TrangThai      String    @default("Hoạt động") @db.VarChar(20)
+  donhang        donhang[]
+}
+
+model sanpham {
+  MaSP           String           @id @db.VarChar(20)
+  TenSP          String           @db.VarChar(200)
+  ThuongHieu     String           @db.VarChar(100)
+  MaDM           Int
+  KieuMay        String?          @db.VarChar(50)
+  ChatLieuDay    String?          @db.VarChar(50)
+  GiaGoc         Decimal          @db.Decimal(15, 0)
+  GiaBan         Decimal          @db.Decimal(15, 0)
+  SoLuongTon     Int              @default(0)
+  HinhAnh        String?          @db.VarChar(255)
+  ThongSoChiTiet Json?
+  TrangThai      String           @default("Đang kinh doanh") @db.VarChar(20)
+  baohanh        baohanh[]
+  chitietdonhang chitietdonhang[]
+  danhgiasanpham danhgiasanpham[]
+  giohang        giohang[]
+  hinhanhsanpham hinhanhsanpham[]
+  danhmuc        danhmuc          @relation(fields: [MaDM], references: [MaDM], onUpdate: Restrict, map: "fk_sp_dm")
+
+  @@index([MaDM], map: "fk_sp_dm")
+  @@index([ThuongHieu], map: "idx_sp_thuonghieu")
+  @@index([TrangThai], map: "idx_sp_trangthai")
+}
+
+model taikhoan {
+  MaTK                                  Int              @id @default(autoincrement())
+  HoTen                                 String           @db.VarChar(100)
+  Email                                 String           @unique(map: "Email") @db.VarChar(100)
+  SoDienThoai                           String?          @db.VarChar(15)
+  MatKhauHash                           String?          @db.VarChar(255)
+  DiaChiMacDinh                         String?          @db.VarChar(255)
+  VaiTro                                String           @default("KhachHang") @db.VarChar(20)
+  NhomKhachHang                         String           @default("Thường") @db.VarChar(20)
+  TongChiTieu                           Decimal          @default(0) @db.Decimal(15, 0)
+  TrangThai                             String           @default("Hoạt động") @db.VarChar(20)
+  SoLanSaiLienTiep                      Int              @default(0)
+  KhoaDen                               DateTime?        @db.DateTime(0)
+  NhaCungCapOAuth                       String?          @db.VarChar(20)
+  OAuthId                               String?          @db.VarChar(100)
+  NgayTao                               DateTime         @default(now()) @db.DateTime(0)
+  danhgiasanpham                        danhgiasanpham[]
+  donhang_donhang_MaTKTotaikhoan        donhang[]        @relation("donhang_MaTKTotaikhoan")
+  donhang_donhang_MaNguoiXuLyTotaikhoan donhang[]        @relation("donhang_MaNguoiXuLyTotaikhoan")
+  giohang                               giohang[]
+  hoithoai                              hoithoai[]
+  lichsudonhang                         lichsudonhang[]
+
+  @@unique([NhaCungCapOAuth, OAuthId], map: "uq_tk_oauth")
+  @@index([SoDienThoai], map: "idx_tk_sdt")
+}
+
+model thanhtoan {
+  MaTT              Int       @id @default(autoincrement())
+  MaDH              String    @db.VarChar(20)
+  PhuongThuc        String    @db.VarChar(10)
+  SoTien            Decimal   @db.Decimal(15, 0)
+  TrangThai         String    @default("Chưa thanh toán") @db.VarChar(20)
+  MaGiaoDich        String?   @db.VarChar(100)
+  KetQuaGiaoDich    String?   @db.VarChar(100)
+  ThoiGianThanhToan DateTime? @db.DateTime(0)
+  NgayTao           DateTime  @default(now()) @db.DateTime(0)
+  donhang           donhang   @relation(fields: [MaDH], references: [MaDH], onUpdate: Restrict, map: "fk_tt_dh")
+
+  @@index([MaDH], map: "fk_tt_dh")
+  @@index([MaGiaoDich], map: "idx_tt_giaodich")
+}
+
+model tinnhan {
+  MaTinNhan  Int      @id @default(autoincrement())
+  MaHoiThoai String   @db.VarChar(36)
+  NguoiGui   String   @db.VarChar(15)
+  NoiDung    String   @db.Text
+  YDinh      String?  @db.VarChar(30)
+  CheDo      String?  @db.VarChar(20)
+  TenMoHinh  String?  @db.VarChar(100)
+  TrangThai  String   @default("ThanhCong") @db.VarChar(20)
+  ThoiGian   DateTime @default(now()) @db.DateTime(0)
+  hoithoai   hoithoai @relation(fields: [MaHoiThoai], references: [MaHoiThoai], onUpdate: Restrict, map: "fk_tn_ht")
+
+  @@index([MaHoiThoai, ThoiGian], map: "idx_tn_ht_tg")
+}

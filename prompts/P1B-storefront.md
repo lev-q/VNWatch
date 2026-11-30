@@ -1,0 +1,23 @@
+# Prompt 1B – Giao diện bán hàng (storefront), danh mục, chi tiết sản phẩm, tra cứu công khai, trang tĩnh
+
+Đọc: `AGENTS.md`, `docs/00-tong-quan.md` (mục 4–6), `docs/thong-bao-nguyen-van.md`, báo cáo mục 1.2.1 phần **7. Xem thông tin sản phẩm, 8. Tra cứu đơn hàng, 13. Tra cứu bảo hành** (`docs/bao-cao-toan-van.md`), ảnh tham khảo `docs/reference/`. Đã xong Prompt 1A. **Không làm** hành vi của UC1–UC5 (tìm kiếm, giỏ, đặt hàng, chatbot, admin sản phẩm); chỉ chừa chỗ gắn: ô tìm kiếm, nút "Thêm vào giỏ hàng", biểu tượng giỏ, nút chatbot (có thể là thành phần trống/vô hiệu có chú thích `TODO-UCx`).
+
+## Việc cần làm
+1. **Thiết kế & layout** theo `00-tong-quan.md` mục 5 (kiểu donghoduyanh.com): header (logo, thanh tìm kiếm trung tâm, Tài khoản, Giỏ hàng + badge, menu phân cấp lấy từ bảng `danhmuc`), footer (địa chỉ cửa hàng 298 Cầu Diễn…, chính sách, liên hệ), responsive Desktop/Tablet/Mobile (menu hamburger).
+2. **Trang chủ `/`:** hero bộ sưu tập, dải thương hiệu (Casio, Seiko, Orient, Citizen, Tissot, Longines), khối *Bán chạy* (theo `chitietdonhang`, đơn không `Hủy`) và *Mới về*, khối cam kết chính hãng & hậu mãi.
+3. **Danh mục `/danh-muc/:maDM` & `/thuong-hieu/:ten`:** lưới sản phẩm (chỉ `Đang kinh doanh`), phân trang, sắp xếp (giá, mới), **bộ lọc tinh gọn** theo Thương hiệu, Khoảng giá, Loại máy, Chất liệu dây (đồng bộ với query string URL). Không có kết quả → `LOC_KHONG_CO_KET_QUA`. Danh mục cha gồm cả sản phẩm của danh mục con.
+4. **Chi tiết `/san-pham/:maSP`:** album ≥ 5 ảnh (thumbnail + ảnh lớn + **phóng to/zoom** soi mặt số, dây), giá gốc gạch ngang + giá bán + nhãn % giảm, tình trạng còn hàng (còn N / hết hàng), bảng thông số (Thương hiệu, Mã SP, Bộ máy, Đường kính mặt, Chất liệu vỏ, Mặt kính, Chất liệu dây, Mức chống nước, Thời hạn bảo hành) từ `ThongSoChiTiet`, tóm tắt chính sách bảo hành, **khu vực đánh giá** (điểm trung bình, danh sách `danhgiasanpham` hiển thị; khách đã đăng nhập và đã mua mới gửi được đánh giá – cài API + form, 1 đánh giá/khách/sản phẩm). Sản phẩm không tồn tại hoặc `Ngừng kinh doanh` → hiển thị `SP_KHONG_CON_KINH_DOANH` rồi đưa về danh sách. Sản phẩm `Tạm ẩn` không xem được từ khách.
+   - Component `ChiTietSanPhamForm` có sẵn bộ chọn số lượng `− / ô số / +` và nút "Thêm vào giỏ hàng" (chưa nối API).
+5. **Tra cứu đơn hàng `/tra-cuu-don-hang`:** nhập **Mã đơn + SĐT** (không cần đăng nhập). Khớp → hiển thị thông tin đơn: sản phẩm, địa chỉ nhận, hình thức & trạng thái thanh toán, tổng tiền, **tiến trình** `Chờ xác nhận → Đã xác nhận → Đang đóng gói → Đang vận chuyển → Hoàn thành / Hủy` (kèm thời gian từ `lichsudonhang`). Không khớp → `DON_KHONG_TIM_THAY`. Đã đăng nhập (sau Prompt 1C) thì thêm danh sách lịch sử đơn của tài khoản: để sẵn component, API `GET /api/don-hang/cua-toi` trả 401 nếu chưa đăng nhập. Không để lộ đơn của người khác khi sai SĐT (đừng phân biệt "sai mã" với "sai SĐT").
+6. **Tra cứu bảo hành `/tra-cuu-bao-hanh`:** nhập **SĐT + Mã phiếu (hoặc Mã đơn)**; hiển thị sản phẩm, số seri, ngày bắt đầu/hết hạn, thời hạn còn lại, trạng thái/tiến độ sửa chữa; không khớp → `BAO_HANH_KHONG_TIM_THAY`.
+7. **Trang tĩnh** sinh từ `apps/api/src/knowledge/faq.vi.json` (tạo file này với nội dung chính sách giả định: đổi trả, bảo hành, giao hàng, thanh toán, bảo mật thông tin, chính hãng, chọn size, bảo dưỡng, xuất hóa đơn): `/chinh-sach-doi-tra`, `/chinh-sach-bao-hanh`, `/bao-mat-thong-tin`, `/lien-he` (có form liên hệ giả lập, bản đồ nhúng bằng liên kết, không dùng iframe ngoài).
+8. **Hiệu năng:** `loading="lazy"`, ảnh có `width/height`, `srcset` nếu được; trang chủ < 5 s trên môi trường dev.
+9. API công khai cho các trang trên (`/api/danh-muc`, `/api/san-pham`, `/api/san-pham/:maSP`, `/api/tra-cuu/don-hang`, `/api/tra-cuu/bao-hanh`, `/api/danh-gia`) theo lớp Entity ở 1A; kiểm tra đầu vào bằng Zod. `GET /api/san-pham/:maSP` dùng `SanPham.layChiTiet()`.
+
+## Tiêu chí hoàn thành
+- [ ] Duyệt được toàn bộ trang trên Chrome desktop và giả lập mobile 390 px, không vỡ layout, không lỗi console.
+- [ ] Mỗi sản phẩm seed có ≥ 5 ảnh, zoom hoạt động; SK-002 (Tạm ẩn) không xuất hiện với khách; CS-002 (Ngừng KD) vào được trang chi tiết thì báo `SP_KHONG_CON_KINH_DOANH`; GM-001 hiển thị "Hết hàng".
+- [ ] Tra cứu `DHSEED0001` + `0912345678` thấy đơn; đổi 1 số SĐT → `DON_KHONG_TIM_THAY`. Tra cứu bảo hành thấy 3 trạng thái: còn hạn / hết hạn / đang sửa chữa.
+- [ ] Bộ lọc: chọn Thương hiệu + Khoảng giá ra đúng tập sản phẩm; tổ hợp không có kết quả hiện `LOC_KHONG_CO_KET_QUA`.
+- [ ] Test: API (Supertest) cho các endpoint công khai; Playwright smoke test: trang chủ → danh mục → chi tiết.
+- [ ] `docs/PROGRESS.md` cập nhật; chụp 6 ảnh màn hình chính lưu `docs/screenshots/`.
